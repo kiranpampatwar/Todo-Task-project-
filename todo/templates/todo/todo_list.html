@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My To-Do List</title>
+    <style>
+        body {
+            font: 16px system-ui, sans-serif;
+            max-width: 620px;
+            margin: 50px auto;
+            padding: 0 16px;
+        }
+
+        h1 {
+            margin-bottom: 24px;
+        }
+
+        .add-form,
+        li {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .add-form input {
+            flex: 1;
+            padding: 9px;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        li span {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .done {
+            color: #777;
+            text-decoration: line-through;
+        }
+
+        .errors {
+            color: #a00;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>My To-Do List</h1>
+    <form class="add-form" method="post">
+        {% csrf_token %}
+        <label for="{{ form.title.id_for_label }}">Task</label>
+        {{ form.title }}
+        <button type="submit">Add</button>
+    </form>
+    {% if form.title.errors %}<p class="errors">{{ form.title.errors }}</p>{% endif %}
+    <ul>
+        {% for todo in todos %}
+        <li>
+            <form method="post" action="{% url 'toggle_todo' todo.pk %}">
+                {% csrf_token %}
+                <button type="submit">{% if todo.is_done %}Undo{% else %}Done{% endif %}</button>
+            </form>
+            <span class="{% if todo.is_done %}done{% endif %}">{{ todo.title }}</span>
+            <form method="post" action="{% url 'delete_todo' todo.pk %}">
+                {% csrf_token %}
+                <button type="submit">Delete</button>
+            </form>
+        </li>
+        {% empty %}
+        <li>No tasks yet. Add one above.</li>
+        {% endfor %}
+    </ul>
+</body>
+
+</html>
